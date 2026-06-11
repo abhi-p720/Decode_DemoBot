@@ -28,10 +28,11 @@ public class SwerveDriveLogic {
     public void init(HardwareMap hw)
     {
         swerveManager.init(hw);
-        for (int i =0; i < newAngles.size(); i++)
+        for (int i =0; i < 4; i++)
         {
-            oldAngles.set(i,0.0);
-            isReversed.add(i, false);
+            oldAngles.add(0.0);
+            newAngles.add(0.0);
+            isReversed.add( false);
         }
     }
 
@@ -60,6 +61,11 @@ public class SwerveDriveLogic {
              brX-= r;
              brY-= r;
 
+            oldAngles.set(0,swerveManager.getEncoderVoltageFL());
+            oldAngles.set(1,swerveManager.getEncoderVoltageFR());
+            oldAngles.set(2,swerveManager.getEncoderVoltageBL());
+            oldAngles.set(3,swerveManager.getEncoderVoltageBR());
+
             newAngles.set(0, Math.atan2(flX, flY)); //fl
             newAngles.set(1, Math.atan2(frX, frY)); //fr
             newAngles.set(2, Math.atan2(blX, blY)); //bl
@@ -67,19 +73,18 @@ public class SwerveDriveLogic {
 
             currentAngleOfPods = angle;
             power = (Math.sqrt((x * x) + (y * y))*0.4) + (Math.abs(r) * 0.4);
-            swerveManager.updateTargetAngleAll(newAngles);
 
-            oldAngles.set(0,newAngles.get(0));
-            oldAngles.set(1,newAngles.get(1));
-            oldAngles.set(2,newAngles.get(2));
-            oldAngles.set(3,newAngles.get(3));
+            returnNearestAngle();
+            swerveManager.updateTargetAngleAll(newAngles);
+            swerveManager.updatePower(power, isReversed);
         }
-        else
-        {
-            power = 0;
+        else {
             swerveManager.updateTargetAngle(0);
+            swerveManager.resetPower();
+//            for (int i =0; i < 4; i++) {
+//                isReversed.set(i, false);
+//            }
         }
-            swerveManager.updatePower(power);
             swerveManager.loop();
     }
 
@@ -88,15 +93,10 @@ public class SwerveDriveLogic {
         for (int i =0; i < newAngles.size(); i++)
         {
             double angleToGo = newAngles.get(i);
-            double oldAngle = oldAngles.get(i);
-            if(Math.abs(Math.abs(angleToGo) - Math.abs(oldAngle)) < Math.toRadians(50))
+            double currentAngle = oldAngles.get(i);
+            if(Math.abs((angleToGo) - (currentAngle)) > Math.toRadians(50))
             {
 
-            }
-            else
-            {
-                newAngles.set(i, angleToGo + Math.PI);
-                isReversed.set(i, !isReversed.get(i));
             }
         }
     }
