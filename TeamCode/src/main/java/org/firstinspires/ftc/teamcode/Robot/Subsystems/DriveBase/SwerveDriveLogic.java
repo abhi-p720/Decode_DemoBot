@@ -36,50 +36,65 @@ public class SwerveDriveLogic {
     {
         double flX=x,flY=y,frX=x,frY=y,blX=x,blY=y,brX=x,brY=y;
         if(Math.abs(x)> 0.1 || Math.abs(y)> 0.1 || Math.abs(r) > 0.1) {
-            isReversed = 1; //1 not reversed, -1 reversed
-            angle = Math.atan2(x, y);
-             flX+=r;
-             flY+= r;
+             flX -= r;
+             flY -= r;
 
-             frX+= r;
-             frY-= r;
+             frX -= r;
+             frY += r;
 
-             blX-= r;
-             blY+= r;
+             blX += r;
+             blY -= r;
 
-             brX-= r;
-             brY-= r;
+             brX += r;
+             brY += r;
 
+            // Use the magnitude of each pod's full vector as its power — this
+            // naturally combines translation and rotation with no conflicts.
+            double flAngle = Math.atan2(flX, flY);
+            double flPower = Math.sqrt(flX * flX + flY * flY) ;
+            if (flAngle > Math.PI / 2)  { flAngle -= Math.PI; flPower = -flPower; }
+            else if (flAngle < -Math.PI / 2) { flAngle += Math.PI; flPower = -flPower; }
 
-            if(angle > Math.PI/2)
-            {
-                angle -= Math.PI;
-                isReversed = -1;
-            }
-            else if(angle < -Math.PI/2 )
-            {
-                angle += Math.PI;
-                isReversed = -1;
-            }
+            double frAngle = Math.atan2(frX, frY);
+            double frPower = Math.sqrt(frX * frX + frY * frY) ;
+            if (frAngle > Math.PI / 2)  { frAngle -= Math.PI; frPower = -frPower; }
+            else if (frAngle < -Math.PI / 2) { frAngle += Math.PI; frPower = -frPower; }
 
-            currentAngleOfPods = angle;
-            power = (Math.sqrt((x * x) + (y * y))*0.4 * isReversed)+(r*0.5);
-//            swerveManager.updateTargetAngle(angle);
-            swerveManager.updateTargetAngleFL(Math.atan2(flX, flY));
-            swerveManager.updateTargetAngleFR(Math.atan2(frX, frY));
-            swerveManager.updateTargetAngleBL(Math.atan2(blX, blY));
-            swerveManager.updateTargetAngleBR(Math.atan2(brX, brY));
+            double blAngle = Math.atan2(blX, blY);
+            double blPower = Math.sqrt(blX * blX + blY * blY);
+            if (blAngle > Math.PI / 2)  { blAngle -= Math.PI; blPower = -blPower; }
+            else if (blAngle < -Math.PI / 2) { blAngle += Math.PI; blPower = -blPower; }
+
+            double brAngle = Math.atan2(brX, brY);
+            double brPower = Math.sqrt(brX * brX + brY * brY) ;
+            if (brAngle > Math.PI / 2)  { brAngle -= Math.PI; brPower = -brPower; }
+            else if (brAngle < -Math.PI / 2) { brAngle += Math.PI; brPower = -brPower; }
+
+            currentAngleOfPods = flAngle;
+            angle = flAngle;
+            power = flPower;
+
+            swerveManager.updateTargetAngleFL(flAngle);
+            swerveManager.updateTargetAngleFR(frAngle);
+            swerveManager.updateTargetAngleBL(blAngle);
+            swerveManager.updateTargetAngleBR(brAngle);
+            swerveManager.updatePowerFL(flPower);
+            swerveManager.updatePowerFR(frPower);
+            swerveManager.updatePowerBL(blPower);
+            swerveManager.updatePowerBR(brPower);
         }
         else
         {
             power = 0;
-            swerveManager.updateTargetAngle(0);
-//            swerveManager.updateTargetAngleFL(0);
-//            swerveManager.updateTargetAngleFR(0);
-//            swerveManager.updateTargetAngleBL(0);
-//            swerveManager.updateTargetAngleBR(0);
+            swerveManager.updateTargetAngleFL(0);
+            swerveManager.updateTargetAngleFR(0);
+            swerveManager.updateTargetAngleBL(0);
+            swerveManager.updateTargetAngleBR(0);
+            swerveManager.updatePowerFL(0);
+            swerveManager.updatePowerFR(0);
+            swerveManager.updatePowerBL(0);
+            swerveManager.updatePowerBR(0);
         }
-            swerveManager.updatePower(power);
             swerveManager.loop();
     }
 

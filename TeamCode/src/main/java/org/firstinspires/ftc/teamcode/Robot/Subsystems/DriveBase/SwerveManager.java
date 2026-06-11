@@ -15,6 +15,10 @@ public class SwerveManager {
     private double targetAngleBL = 0;
     private double targetAngleBR = 0;
     private double motorPower = 0;
+    private double motorPowerFL = 0;
+    private double motorPowerFR = 0;
+    private double motorPowerBL = 0;
+    private double motorPowerBR = 0;
 
     public SwerveManager() {
 
@@ -44,10 +48,10 @@ public class SwerveManager {
 //        backLeft.turnToAngle(targetAngle);
 //        backRight.turnToAngle(targetAngle);
 
-        frontLeft.setPower(motorPower);
-        frontRight.setPower(motorPower);
-        backRight.setPower(motorPower);
-        backLeft.setPower(motorPower);
+        frontLeft.setPower(motorPowerFL);
+        frontRight.setPower(motorPowerFR);
+        backLeft.setPower(motorPowerBL);
+        backRight.setPower(motorPowerBR);
     }
 
     public void updateTargetAngle(double newAngle)
@@ -75,6 +79,10 @@ public class SwerveManager {
     {
         motorPower = power;
     }
+    public void updatePowerFL(double power) { motorPowerFL = power; }
+    public void updatePowerFR(double power) { motorPowerFR = power; }
+    public void updatePowerBL(double power) { motorPowerBL = power; }
+    public void updatePowerBR(double power) { motorPowerBR = power; }
     public double getEncoderVoltageFL() {return frontLeft.getAngleRadians();}
     public double getEncoderVoltageFR() {return frontRight.getAngleRadians();}
     public double getEncoderVoltageBL() {return backLeft.getAngleRadians();}
