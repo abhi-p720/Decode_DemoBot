@@ -15,10 +15,10 @@ public class SwerveDriveLogic {
     private double r =0;
 //    private double isReversed = 1;
     private double currentAngleOfPods = 0;
+    private double robotHeading = 0;
     private ArrayList<Double> newAngles = new ArrayList<Double>();
     private ArrayList<Double> oldAngles = new ArrayList<Double>();
     private ArrayList<Boolean> isReversed = new ArrayList<Boolean>();
-
     public SwerveManager swerveManager = new SwerveManager();
     public SwerveDriveLogic()
     {
@@ -72,7 +72,7 @@ public class SwerveDriveLogic {
             newAngles.set(3, Math.atan2(brX, brY)); //br
 
             currentAngleOfPods = angle;
-            power = (Math.sqrt((x * x) + (y * y))*0.4) + (Math.abs(r) * 0.4);
+            power = (Math.sqrt((x * x) + (y * y))) + (Math.abs(r));
 
             returnNearestAngle();
             swerveManager.updateTargetAngleAll(newAngles);
@@ -88,15 +88,40 @@ public class SwerveDriveLogic {
             swerveManager.loop();
     }
 
+    public void init_loop()
+    {
+        swerveManager.updateTargetAngleAll(0,0,0,0);
+        swerveManager.loop();
+    }
     public void returnNearestAngle()
     {
         for (int i =0; i < newAngles.size(); i++)
         {
-            double angleToGo = newAngles.get(i);
-            double currentAngle = oldAngles.get(i);
-            if(Math.abs((angleToGo) - (currentAngle)) > Math.toRadians(50))
+//            double angleToGo = newAngles.get(i);
+//            double currentAngle = oldAngles.get(i);
+//            double diff = angleToGo - currentAngle;
+//            diff = (diff + Math.PI) % (2 * Math.PI) - Math.PI;
+//
+//            if(Math.abs(diff) > Math.toRadians(90))
+//            {
+//                double flipped = angleToGo + Math.PI;
+//                flipped = (flipped + Math.PI) % (2 * Math.PI) - Math.PI;
+//                newAngles.set(i, flipped);
+//                isReversed.set(i, true);
+//            }
+            if(angle > Math.PI/2)
             {
-
+                newAngles.set(i, newAngles.get(i) - Math.PI);
+                isReversed.set(i, true);
+            }
+            else if(angle < -Math.PI/2 )
+            {
+                newAngles.set(i, newAngles.get(i) + Math.PI);
+                isReversed.set(i, true);
+            }
+            else
+            {
+                isReversed.set(i, false);
             }
         }
     }
@@ -111,6 +136,11 @@ public class SwerveDriveLogic {
 //                angle += Math.PI;
 //                isReversed = -1;
 //            }
+
+    public void updateRobotHeading(double newHeading)
+    {
+        robotHeading = newHeading;
+    }
     public double getX()
     {return x;}
 
