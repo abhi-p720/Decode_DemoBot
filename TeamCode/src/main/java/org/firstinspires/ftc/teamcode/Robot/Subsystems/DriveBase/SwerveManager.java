@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import java.util.ArrayList;
+
 public class SwerveManager {
 
     private SwervePod frontLeft  = new SwervePod();
@@ -38,7 +40,7 @@ public class SwerveManager {
         frontRight.turnToAngle(targetAngleFR);
         backLeft.turnToAngle(targetAngleBL);
         backRight.turnToAngle(targetAngleBR);
-//
+
 //        frontLeft.turnToAngle(targetAngle);
 //        frontRight.turnToAngle(targetAngle);
 //        backLeft.turnToAngle(targetAngle);
@@ -54,6 +56,22 @@ public class SwerveManager {
     {
         targetAngle = newAngle;
     }
+    public void updateTargetAngleAll(double FL, double FR, double BL, double BR)
+    {
+        targetAngleFL = FL;
+        targetAngleFR = FR;
+        targetAngleBL = BL;
+        targetAngleBR = BR;
+    }
+
+    public void updateTargetAngleAll(ArrayList<Double> Angles)
+    {
+        targetAngleFL = Angles.get(0);
+        targetAngleFR = Angles.get(1);
+        targetAngleBL = Angles.get(2);
+        targetAngleBR = Angles.get(3);
+    }
+
     public void updateTargetAngleFL(double newAngle)
     {
         targetAngleFL = newAngle;

@@ -29,7 +29,7 @@ public class TelemetryManager {
         telemetry.addData("BL Power", robot.drive.swerveManager.getServoPowerBL());
         telemetry.addData("BR Power", robot.drive.swerveManager.getServoPowerBR());
         telemetry.addData("Angles the Pods are going to", robot.drive.swerveManager.getTargetAngle());
-        telemetry.addData("Is Reversed", robot.drive.isReversed());
+//        telemetry.addData("Is Reversed", robot.drive.isReversed());
         telemetry.addData("Current Angle", robot.drive.currAngle());
         telemetry.update();
     }
