@@ -11,19 +11,15 @@ public class SwerveDriveLogic {
     private double x = 0;
     private double y = 0;
     private double r =0;
-//    private double isReversed = 1;
     private double currentAngleOfPods = 0;
     private double robotHeading = 0;
     private ArrayList<Double> AngleToGoTo = new ArrayList<Double>();
     private ArrayList<Double> currentAngles = new ArrayList<Double>();
     private ArrayList<Boolean> isReversed = new ArrayList<Boolean>();
+    private ArrayList<Double> motorPowers = new ArrayList<Double>();
+    private ArrayList<Double> servoAngleDifferences = new ArrayList<Double>();
+    private ArrayList<Double> temporaryServoAngleDifferences = new ArrayList<Double>();
     public SwerveManager swerveManager = new SwerveManager();
-    private double diff;
-    private double nearestAngleAll;
-    public SwerveDriveLogic()
-    {
-
-    }
 
     public void init(HardwareMap hw)
     {
@@ -32,7 +28,10 @@ public class SwerveDriveLogic {
         {
             currentAngles.add(0.0);
             AngleToGoTo.add(0.0);
-            isReversed.add( false);
+            isReversed.add(false);
+            temporaryServoAngleDifferences.add(0.0);
+            servoAngleDifferences.add(0.0);
+            motorPowers.add(0.0);
         }
     }
 
@@ -47,7 +46,6 @@ public class SwerveDriveLogic {
     {
         double flX=x,flY=y,frX=x,frY=y,blX=x,blY=y,brX=x,brY=y;
         if(Math.abs(x)> 0.1 || Math.abs(y)> 0.1 || Math.abs(r) > 0.1) {
-//            isReversed = 1; //1 not reversed, -1 reversed
             angle = Math.atan2(x, y);
              flX+=r;
              flY+= r;
@@ -61,31 +59,33 @@ public class SwerveDriveLogic {
              brX-= r;
              brY-= r;
 
-            currentAngles.set(0,swerveManager.getEncoderVoltageFL());
-            currentAngles.set(1,swerveManager.getEncoderVoltageFR());
-            currentAngles.set(2,swerveManager.getEncoderVoltageBL());
-            currentAngles.set(3,swerveManager.getEncoderVoltageBR());
+            currentAngles.set(0,swerveManager.getAngleRadiansFL());
+            currentAngles.set(1,swerveManager.getAngleRadiansFR());
+            currentAngles.set(2,swerveManager.getAngleRadiansBL());
+            currentAngles.set(3,swerveManager.getAngleRadiansBR());
 
             AngleToGoTo.set(0, Math.atan2(flX, flY)); //fl
             AngleToGoTo.set(1, Math.atan2(frX, frY)); //fr
             AngleToGoTo.set(2, Math.atan2(blX, blY)); //bl
             AngleToGoTo.set(3, Math.atan2(brX, brY)); //br
 
-            currentAngleOfPods = angle;
-            power = (Math.sqrt((x * x) + (y * y))) + (Math.abs(r));
-
             returnNearestAngle();
             swerveManager.updateTargetAngleAll(AngleToGoTo);
-            swerveManager.updatePower(power, isReversed);
+            swerveManager.updatePower(motorPowers, isReversed);
         }
-        else {
-            swerveManager.updateTargetAngle(0);
-            swerveManager.resetPower();
-//            for (int i =0; i < 4; i++) {
-//                isReversed.set(i, false);
-//            }
+        else {swerveManager.resetPower();}
+
+        swerveManager.loop();
+    }
+
+    public void setPower()
+    {
+//        power = (Math.sqrt((x * x) + (y * y))) + (Math.abs(r));
+        power = (Math.pow(x,2) + Math.pow(y,2) + Math.pow(r, 2));
+        for(int i = 0; i < AngleToGoTo.size(); i++)
+        {
+            motorPowers.set(i, Math.abs(Math.cos(servoAngleDifferences.get(i)) * power));
         }
-            swerveManager.loop();
     }
 
     public void init_loop()
@@ -95,69 +95,41 @@ public class SwerveDriveLogic {
     }
     public void returnNearestAngle()
     {
-        for (int i = 0; i < AngleToGoTo.size(); i++)
+        for(int i = 0; i < AngleToGoTo.size(); i++)
         {
-            //get the current nearest angle we want to go to
-            //compare it to the angle the gamepad wants to go to
-            //if that angle is flipped compared to the nearest angle then reverse the motor
-            //otherwise just keep it normal
-
             double currentAngle = currentAngles.get(i);
             double angleToGo = AngleToGoTo.get(i);
-            diff = Math.IEEEremainder(angleToGo-currentAngle, 2 * Math.PI);
+            double diff = Math.IEEEremainder(angleToGo - currentAngle, 2 * Math.PI);
             double nearestAngle;
-            if(Math.abs(diff)> Math.PI / 2)
+            if(Math.abs(diff) > Math.PI /2)
             {
                 nearestAngle = Math.IEEEremainder(angleToGo + Math.PI, 2 * Math.PI);
                 isReversed.set(i, true);
             }
-            else {
+            else
+            {
                 nearestAngle = angleToGo;
-                isReversed.set(i, false);
+                isReversed.set(i,false);
             }
-            nearestAngleAll = nearestAngle;
+            temporaryServoAngleDifferences.set(i, Math.abs(diff));
             AngleToGoTo.set(i, nearestAngle);
         }
+        setServoAngleDifferences();
     }
 
-//     if(angle > Math.PI/2)
-    //            {
-//                angle -= Math.PI;
-//                isReversed = -1;
-//            }
-//            else if(angle < -Math.PI/2 )
-//            {
-//                angle += Math.PI;
-//                isReversed = -1;
-//            }
-
-    public void updateRobotHeading(double newHeading)
+    public void setServoAngleDifferences()
     {
-        robotHeading = newHeading;
+        for(int i = 0; i < AngleToGoTo.size(); i++)
+        {
+            servoAngleDifferences.set(i, temporaryServoAngleDifferences.get(i));
+        }
+        setPower();
     }
-    public double getX()
-    {return x;}
-
-    public double getY()
-    {return y;}
-
-    public double getPower()
-    {
-        return power;
-    }
-
-    public double getDiff()
-    {
-        return Math.toDegrees(diff);
-    }
-    public double getNearestAngleAll()
-    {
-        return Math.toDegrees(nearestAngleAll);
-    }
-    public double currAngle()
-    {
-        return currentAngleOfPods;
-    }
+    public void updateRobotHeading(double newHeading) {robotHeading = newHeading;}
+    public double getX() {return x;}
+    public double getY() {return y;}
+    public double getPower() {return power;}
+    public double currAngle() {return currentAngleOfPods;}
     public double getTargetAngleDegrees() {return Math.toDegrees(angle);}
 
 }

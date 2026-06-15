@@ -16,13 +16,15 @@ public class SwervePod {
     private String podName;
     private double power = 0;
     private FTCLibPIDFController pidfController = null;
+    private double offset = 0;
 
     public void init(HardwareMap hw,
                      String podName,
                      String motorName,
                      String servoName,
                      String encoderName,
-                     boolean reversed)
+                     boolean reversed,
+                     double offset)
     {
         driveMotor = hw.get(DcMotorEx.class, motorName);
         servo = hw.get(CRServo.class, servoName);
@@ -30,6 +32,8 @@ public class SwervePod {
         this.podName = podName;
 
         if(reversed) driveMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+//        driveMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        this.offset = offset;
     }
     public void initPIDF(double kp, double ki, double kd, double kf, double tolerance)
     {
@@ -39,30 +43,7 @@ public class SwervePod {
 
     public double getAngleRadians()
     {
-        //:TODO Instead of doing an if, have an offset var
-        if(podName.equals("FL"))
-        {
-            //y= -48.07649x + 68.89361
-            return Math.toRadians((110.52152 * axonEncoder.getVoltage()) -217.0643);
-        }
-        else if (podName.equals("FR"))
-        {
-            //y = -46.18934x + 96.5973
-            return Math.toRadians((110.52152 * axonEncoder.getVoltage()) -168.9874);
-
-        }
-        else if(podName.equals("BL"))
-        {
-            //y = 49.01919x - 105.06446
-            return Math.toRadians((110.52152 * axonEncoder.getVoltage()) -176.2818);
-
-        }
-        else if(podName.equals("BR"))
-        {
-            //y = -110.52152x + 108.45845
-            return Math.toRadians((110.52152 * axonEncoder.getVoltage()) -103.66915);
-        }
-        else return 0;
+        return Math.toRadians((110.52152 * axonEncoder.getVoltage()) + offset);
     }
 
     public void turnToAngle(double targetAngleRadians)
@@ -75,7 +56,6 @@ public class SwervePod {
     {
         driveMotor.setPower(power);
     }
-
 
     public double getPower()
     {return power;}
