@@ -41,7 +41,7 @@ public class RobocornTeleOp extends OpMode {
     @Override
     public void loop() {
         robot.loop();
-        telemetryManager.update();
+//        telemetryManager.update();
         telemetryManager.teleOpUpdate();
     }
 

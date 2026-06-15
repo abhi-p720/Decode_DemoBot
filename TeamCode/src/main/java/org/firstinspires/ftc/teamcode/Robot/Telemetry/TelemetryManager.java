@@ -53,6 +53,8 @@ public class TelemetryManager {
 //        telemetry.addData("Is Reversed", robot.drive.isReversed());
         telemetry.addData("Current Angle", robot.drive.currAngle());
         telemetry.addData("Heading angle (DEGREES)", robot.odometry.getPinpointPose().getHeading(AngleUnit.DEGREES));
+        telemetry.addData("Heading Diff", robot.drive.getDiff());
+        telemetry.addData("Nearest Angle", robot.drive.getNearestAngleAll());
         telemetry.update();
     }
 }
