@@ -2,44 +2,45 @@ package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import java.util.ArrayList;
-
 public class SwerveManager {
 
-    private SwervePod frontLeft  = new SwervePod();
-    private SwervePod frontRight = new SwervePod();
-    private SwervePod backLeft = new SwervePod();
-    private SwervePod backRight = new SwervePod();
+    private final SwervePod frontLeft  = new SwervePod();
+    private final SwervePod frontRight = new SwervePod();
+    private final SwervePod backLeft   = new SwervePod();
+    private final SwervePod backRight  = new SwervePod();
 
-    private double targetAngle = 0;
     private double targetAngleFL = 0;
     private double targetAngleFR = 0;
     private double targetAngleBL = 0;
     private double targetAngleBR = 0;
-    private double motorPower = 0;
-    private double FLmotorPower = 0;
-    private double FRmotorPower = 0;
-    private double BLmotorPower = 0;
-    private double BRmotorPower = 0;
-
-    public SwerveManager() {
-
-    }
+    private double FLmotorPower  = 0;
+    private double FRmotorPower  = 0;
+    private double BLmotorPower  = 0;
+    private double BRmotorPower  = 0;
 
     public void init(HardwareMap hw) {
-        frontLeft.init(hw,"FL", "LeftFront", "LeftFrontServo",
+        frontLeft.init(hw, "LeftFront", "LeftFrontServo",
                 "LeftFrontEncoder", true, -217.0643);
-        frontRight.init(hw,"FR", "RightFront",  "RightFrontServo",
+        frontRight.init(hw, "RightFront", "RightFrontServo",
                 "RightFrontEncoder", true, -168.9874);
-        backLeft.init(hw,"BL", "LeftRear",  "LeftRearServo",
+        backLeft.init(hw, "LeftRear", "LeftRearServo",
                 "LeftRearEncoder", false, -176.2818);
-        backRight.init(hw,"BR", "RightRear",  "RightRearServo",
+        backRight.init(hw, "RightRear", "RightRearServo",
                 "RightRearEncoder", false, -103.66915);
 
-        frontRight.initPIDF(0.6,0,0,0, 0.006); //good needs
-        frontLeft.initPIDF(0.6,0,0,0, 0.006);
-        backRight.initPIDF(0.6,0, 0,0, 0.006);
-        backLeft.initPIDF(0.6,0,0,0, 0.006); //good needs
+        frontRight.initPIDF(0.55, 0, 0, 0, 0.02);
+        frontLeft.initPIDF(0.50, 0, 0, 0, 0.02);
+        backRight.initPIDF(0.50, 0, 0, 0, 0.02);
+        backLeft.initPIDF(0.55, 0, 0, 0, 0.02);
+    }
+
+    // Read all four encoders once. Call before getAngleRadians* and loop().
+    public void refreshAngles()
+    {
+        frontLeft.refreshAngle();
+        frontRight.refreshAngle();
+        backLeft.refreshAngle();
+        backRight.refreshAngle();
     }
 
     public void loop()
@@ -63,41 +64,12 @@ public class SwerveManager {
         targetAngleBR = BR;
     }
 
-    public void updateTargetAngleAll(ArrayList<Double> Angles)
+    public void updatePower(double[] power, boolean[] isReversed)
     {
-        targetAngleFL = Angles.get(0);
-        targetAngleFR = Angles.get(1);
-        targetAngleBL = Angles.get(2);
-        targetAngleBR = Angles.get(3);
-    }
-
-    public void updatePower(double power, ArrayList<Boolean> isReversed)
-    {
-        FLmotorPower = power;
-        if(isReversed.get(0)) FLmotorPower *=-1;
-
-        FRmotorPower = power;
-        if(isReversed.get(1)) FRmotorPower *=-1;
-
-        BLmotorPower = power;
-        if(isReversed.get(2)) BLmotorPower *=-1;
-
-        BRmotorPower = power;
-        if(isReversed.get(3)) BRmotorPower *=-1;
-    }
-    public void updatePower(ArrayList<Double> power, ArrayList<Boolean> isReversed)
-    {
-        FLmotorPower = power.get(0);
-        if(isReversed.get(0)) FLmotorPower *=-1;
-
-        FRmotorPower = power.get(1);
-        if(isReversed.get(1)) FRmotorPower *=-1;
-
-        BLmotorPower = power.get(2);
-        if(isReversed.get(2)) BLmotorPower *=-1;
-
-        BRmotorPower = power.get(3);
-        if(isReversed.get(3)) BRmotorPower *=-1;
+        FLmotorPower = isReversed[0] ? -power[0] : power[0];
+        FRmotorPower = isReversed[1] ? -power[1] : power[1];
+        BLmotorPower = isReversed[2] ? -power[2] : power[2];
+        BRmotorPower = isReversed[3] ? -power[3] : power[3];
     }
 
     public void resetPower()
@@ -107,19 +79,14 @@ public class SwerveManager {
         BLmotorPower = 0;
         BRmotorPower = 0;
     }
-    public double getAngleRadiansFL() {return frontLeft.getAngleRadians();}
-    public double getAngleRadiansFR() {return frontRight.getAngleRadians();}
-    public double getAngleRadiansBL() {return backLeft.getAngleRadians();}
-    public double getAngleRadiansBR() {return backRight.getAngleRadians();}
 
-    public double getServoPowerFL() {return frontLeft.getPower();}
-    public double getServoPowerFR() {return frontRight.getPower();}
-    public double getServoPowerBL() {return backLeft.getPower();}
-    public double getServoPowerBR() {return backRight.getPower();}
+    public double getAngleRadiansFL() { return frontLeft.getAngleRadians(); }
+    public double getAngleRadiansFR() { return frontRight.getAngleRadians(); }
+    public double getAngleRadiansBL() { return backLeft.getAngleRadians(); }
+    public double getAngleRadiansBR() { return backRight.getAngleRadians(); }
 
-    public double getTargetAngle()
-    {
-        return Math.toDegrees(targetAngleBL);
-    }
-
+    public double getServoPowerFL() { return frontLeft.getPower(); }
+    public double getServoPowerFR() { return frontRight.getPower(); }
+    public double getServoPowerBL() { return backLeft.getPower(); }
+    public double getServoPowerBR() { return backRight.getPower(); }
 }

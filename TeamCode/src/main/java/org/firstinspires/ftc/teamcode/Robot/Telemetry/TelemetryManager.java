@@ -29,9 +29,6 @@ public class TelemetryManager {
         telemetry.addData("FR Power", robot.drive.swerveManager.getServoPowerFR());
         telemetry.addData("BL Power", robot.drive.swerveManager.getServoPowerBL());
         telemetry.addData("BR Power", robot.drive.swerveManager.getServoPowerBR());
-        telemetry.addData("Angles the Pods are going to", robot.drive.swerveManager.getTargetAngle());
-//        telemetry.addData("Is Reversed", robot.drive.isReversed());
-        telemetry.addData("Current Angle", robot.drive.currAngle());
         telemetry.update();
     }
 
@@ -49,11 +46,7 @@ public class TelemetryManager {
         telemetry.addData("FR Power", robot.drive.swerveManager.getServoPowerFR());
         telemetry.addData("BL Power", robot.drive.swerveManager.getServoPowerBL());
         telemetry.addData("BR Power", robot.drive.swerveManager.getServoPowerBR());
-        telemetry.addData("Angles the Pods are going to", robot.drive.swerveManager.getTargetAngle());
-//        telemetry.addData("Is Reversed", robot.drive.isReversed());
-        telemetry.addData("Current Angle", robot.drive.currAngle());
         telemetry.addData("Heading angle (DEGREES)", robot.dHubOdo.getAngle());
-        telemetry.addData("Difference ", robot.dHubOdo.getAngle());
         telemetry.update();
     }
 }

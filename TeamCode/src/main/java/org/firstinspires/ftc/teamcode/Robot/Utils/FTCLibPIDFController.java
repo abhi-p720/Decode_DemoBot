@@ -24,6 +24,7 @@ public class FTCLibPIDFController {
 
     private double totalError;
     private double prevErrorVal;
+    private double prevMeasuredValue;
 
     private double errorTolerance_p = 0.05;
     private double errorTolerance_v = Double.POSITIVE_INFINITY;
@@ -69,6 +70,7 @@ public class FTCLibPIDFController {
     public void reset() {
         totalError = 0;
         prevErrorVal = 0;
+        prevMeasuredValue = 0;
         lastTimeStamp = 0;
     }
 
@@ -107,14 +109,12 @@ public class FTCLibPIDFController {
      //* @param sp The desired setpoint.
      */
     public static double AngleDifference(double angle1, double angle2) {
-        double diff = ((angle2 - angle1 + Math.PI) % (2 * Math.PI)) - Math.PI;
-        return diff < -Math.PI ? diff + (2 * Math.PI) : diff;
+        return Math.IEEEremainder(angle2 - angle1, 2 * Math.PI);
     }
 
     public void setSetPoint(double sp) {
         setPoint = sp;
         errorVal_p = AngleDifference(setPoint, measuredValue);
-        errorVal_v = (errorVal_p - prevErrorVal) / period;
     }
 
     /**
@@ -193,20 +193,16 @@ public class FTCLibPIDFController {
         period = currentTimeStamp - lastTimeStamp;
         lastTimeStamp = currentTimeStamp;
 
-        if (measuredValue == pv) {
-            // errorVal_p = setPoint - measuredValue;
-            errorVal_p = AngleDifference(setPoint, measuredValue);
-        } else {
-            //errorVal_p = setPoint - pv;
-            errorVal_p = AngleDifference(setPoint, pv);
-            measuredValue = pv;
-        }
+        errorVal_p = AngleDifference(setPoint, pv);
+        measuredValue = pv;
 
+        // Derivative on measurement: differentiates pv (smooth) not error (spikes on setpoint change)
         if (Math.abs(period) > 1E-6) {
-            errorVal_v = (errorVal_p - prevErrorVal) / period;
+            errorVal_v = -(pv - prevMeasuredValue) / period;
         } else {
             errorVal_v = 0;
         }
+        prevMeasuredValue = pv;
 
         /*
         if total error is the integral from 0 to t of e(t')dt', and
@@ -215,8 +211,8 @@ public class FTCLibPIDFController {
         totalError += period * AngleDifference(setPoint , measuredValue);
         totalError = totalError < minIntegral ? minIntegral : Math.min(maxIntegral, totalError);
 
-        // returns u(t)
-        return kP * errorVal_p + kI * totalError + kD * errorVal_v + kF * setPoint;
+        // returns u(t) — F is a constant friction offset in the direction of travel
+        return kP * errorVal_p + kI * totalError + kD * errorVal_v + kF * Math.signum(errorVal_p);
     }
 
     public void setPIDF(double kp, double ki, double kd, double kf) {
