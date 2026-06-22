@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.SwerveManager;
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.DriverHubOdo;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.PinpointOdometry;
 import org.firstinspires.ftc.teamcode.Robot.Telemetry.TelemetryManager;
 
@@ -18,11 +19,13 @@ public class RobocornTeleOp extends OpMode {
     TelemetryManager telemetryManager = new TelemetryManager();
     public PinpointOdometry odometry = new PinpointOdometry();
 
+    public DriverHubOdo dHubOdo = new DriverHubOdo();
     @Override
     public void init()
     {
         odometry.init(hardwareMap, robot);
-        robot.init(gamepad1, gamepad2, hardwareMap, odometry);
+        dHubOdo.init(hardwareMap,robot);
+        robot.init(gamepad1, gamepad2, hardwareMap, odometry, dHubOdo);
         telemetryManager.init(telemetry, robot);
     }
 

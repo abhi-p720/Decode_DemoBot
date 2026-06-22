@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.SwerveDriveLogic;
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.DriverHubOdo;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.PinpointOdometry;
 
 public class Robot {
@@ -12,22 +13,26 @@ public class Robot {
     private Gamepad gamepad2;
     public SwerveDriveLogic drive = new SwerveDriveLogic();
     public PinpointOdometry odometry;
+
+    public DriverHubOdo dHubOdo;
     public Robot()
     {
 
     }
 
-    public void init(Gamepad g1, Gamepad g2, HardwareMap hw, PinpointOdometry odometry)
+    public void init(Gamepad g1, Gamepad g2, HardwareMap hw, PinpointOdometry odometry, DriverHubOdo odo)
     {
         drive.init(hw);
         this.odometry = odometry;
+        dHubOdo = odo;
         gamepad1 = g1;
         gamepad2 = g2;
     }
 
     public void loop()
     {
-        odometry.loop();
+//        odometry.loop();
+        dHubOdo.loop();
         drive.updateGamePadCords(gamepad1.left_stick_x,
                     -gamepad1.left_stick_y,
                     gamepad1.right_stick_x);

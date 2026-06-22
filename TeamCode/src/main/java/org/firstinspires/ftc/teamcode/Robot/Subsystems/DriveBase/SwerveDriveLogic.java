@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.util.ArrayList;
 
@@ -19,11 +20,13 @@ public class SwerveDriveLogic {
     private ArrayList<Double> motorPowers = new ArrayList<Double>();
     private ArrayList<Double> servoAngleDifferences = new ArrayList<Double>();
     private ArrayList<Double> temporaryServoAngleDifferences = new ArrayList<Double>();
+    private ElapsedTime timeSinceInput = new ElapsedTime();
     public SwerveManager swerveManager = new SwerveManager();
 
     public void init(HardwareMap hw)
     {
         swerveManager.init(hw);
+        timeSinceInput.reset();
         for (int i =0; i < 4; i++)
         {
             currentAngles.add(0.0);
@@ -44,9 +47,16 @@ public class SwerveDriveLogic {
 
     public void loop()
     {
-        double flX=x,flY=y,frX=x,frY=y,blX=x,blY=y,brX=x,brY=y;
+        // Rotate the translation input by the negative of the robot's heading so
+        // the driver always pushes "forward" relative to the field, not the robot.
+        double cos = Math.cos(-robotHeading);
+        double sin = Math.sin(-robotHeading);
+        double fcX = x * cos - y * sin;
+        double fcY = x * sin + y * cos;
+
+        double flX=fcX,flY=fcY,frX=fcX,frY=fcY,blX=fcX,blY=fcY,brX=fcX,brY=fcY;
         if(Math.abs(x)> 0.1 || Math.abs(y)> 0.1 || Math.abs(r) > 0.1) {
-            angle = Math.atan2(x, y);
+            angle = Math.atan2(fcX, fcY);
              flX+=r;
              flY+= r;
 
@@ -73,14 +83,17 @@ public class SwerveDriveLogic {
             swerveManager.updateTargetAngleAll(AngleToGoTo);
             swerveManager.updatePower(motorPowers, isReversed);
         }
-        else {swerveManager.resetPower();}
+        else
+        {
+            swerveManager.resetPower();
+            timeSinceInput.reset();
+        }
 
         swerveManager.loop();
     }
 
     public void setPower()
     {
-//        power = (Math.sqrt((x * x) + (y * y))) + (Math.abs(r));
         power = (Math.pow(x,2) + Math.pow(y,2) + Math.pow(r, 2));
         for(int i = 0; i < AngleToGoTo.size(); i++)
         {
@@ -125,7 +138,10 @@ public class SwerveDriveLogic {
         }
         setPower();
     }
-    public void updateRobotHeading(double newHeading) {robotHeading = newHeading;}
+    public void updateRobotHeading(double newHeading)
+    {
+        robotHeading = Math.toRadians(newHeading);
+    }
     public double getX() {return x;}
     public double getY() {return y;}
     public double getPower() {return power;}

@@ -52,7 +52,8 @@ public class TelemetryManager {
         telemetry.addData("Angles the Pods are going to", robot.drive.swerveManager.getTargetAngle());
 //        telemetry.addData("Is Reversed", robot.drive.isReversed());
         telemetry.addData("Current Angle", robot.drive.currAngle());
-        telemetry.addData("Heading angle (DEGREES)", robot.odometry.getPinpointPose().getHeading(AngleUnit.DEGREES));
+        telemetry.addData("Heading angle (DEGREES)", robot.dHubOdo.getAngle());
+        telemetry.addData("Difference ", robot.dHubOdo.getAngle());
         telemetry.update();
     }
 }
