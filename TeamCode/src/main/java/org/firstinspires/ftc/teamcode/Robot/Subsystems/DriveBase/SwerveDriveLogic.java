@@ -20,7 +20,7 @@ public class SwerveDriveLogic {
     private final double[] newAngles       = new double[4];
 
     private final ElapsedTime timeSinceInput = new ElapsedTime();
-    private double rampTime = 0.7;
+    private double rampTime = 0.6;
 
     // --- Toggles ---
     private boolean normalizePower            = false;
@@ -39,6 +39,17 @@ public class SwerveDriveLogic {
         timeSinceInput.reset();
         setNormalizePower(true);
         setJitterSuppression(true);
+    }
+
+    public void init_loop()
+    {
+        swerveManager.updateTargetAngleAll(0, 0, 0, 0);
+        swerveManager.loop();
+    }
+
+    public void updateRobotHeading(double newHeading)
+    {
+        robotHeading = Math.toRadians(newHeading);
     }
 
     // Expo curve: blends linear and cubic for fine low-speed control.
@@ -153,29 +164,8 @@ public class SwerveDriveLogic {
         setPower();
     }
 
-    public void setRampTime(double seconds)       { rampTime = seconds; }
     public void setNormalizePower(boolean enabled) { normalizePower = enabled; }
-    public void setPodAlignmentGate(boolean enabled) { podAlignmentGate = enabled; }
-    public void setPodAlignmentGateThreshold(double degrees) { podAlignmentGateThreshold = Math.toRadians(degrees); }
     public void setJitterSuppression(boolean enabled) { jitterSuppression = enabled; }
-    public void setJitterThreshold(double degrees) { jitterThreshold = Math.toRadians(degrees); }
-
-    /** Expo curve blends linear and cubic input. Factor 0 = fully linear, 1 = fully cubic.
-     *  A value around 0.3 gives fine low-speed control while keeping full-speed unchanged. */
-    public void setExpo(boolean enabled)       { expoEnabled = enabled; }
-    public void setExpoFactor(double factor)   { expoFactor = Math.max(0, Math.min(1, factor)); }
-
-    public void init_loop()
-    {
-        swerveManager.updateTargetAngleAll(0, 0, 0, 0);
-        swerveManager.loop();
-    }
-
-    public void updateRobotHeading(double newHeading)
-    {
-        robotHeading = Math.toRadians(newHeading);
-    }
-
     public double getX()                 { return x; }
     public double getY()                 { return y; }
     public double getPower()             { return power; }
