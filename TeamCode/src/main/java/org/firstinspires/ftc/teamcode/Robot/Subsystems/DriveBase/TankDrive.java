@@ -4,9 +4,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class TankDrive extends SwerveDriveLogic {
+public class TankDrive implements Drivetrain {
 
-    private double x = 0;
     private double y = 0;
     private double r = 0;
     private DcMotor frontLeft;
@@ -34,7 +33,6 @@ public class TankDrive extends SwerveDriveLogic {
 
     public void updateGamePadCords(double x, double y, double r)
     {
-            this.x = x;
             this.y = y;
             this.r = r;
     }

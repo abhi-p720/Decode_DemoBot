@@ -1,9 +1,11 @@
-package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
+package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Swerve;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-public class SwerveDriveLogic {
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Drivetrain;
+
+public class SwerveDriveLogic implements Drivetrain {
     private double angle = 0;
     private double power = 0;
     private double x = 0;
@@ -24,8 +26,6 @@ public class SwerveDriveLogic {
 
     // --- Toggles ---
     private boolean normalizePower            = false;
-    private boolean podAlignmentGate          = false;
-    private double  podAlignmentGateThreshold = Math.toRadians(30);
     private boolean jitterSuppression         = false;
     private double  jitterThreshold           = Math.toRadians(2);
     private boolean expoEnabled               = false;
@@ -49,10 +49,9 @@ public class SwerveDriveLogic {
 
     public void updateRobotHeading(double newHeading)
     {
-        robotHeading = Math.toRadians(newHeading);
+        robotHeading = newHeading;
     }
 
-    // Expo curve: blends linear and cubic for fine low-speed control.
     private double applyExpo(double v) {
         return expoFactor * v * v * v + (1.0 - expoFactor) * v;
     }
@@ -72,7 +71,6 @@ public class SwerveDriveLogic {
 
     public void loop()
     {
-        // Single ADC read per pod — used by both currentAngles and turnToAngle below.
         swerveManager.refreshAngles();
 
         double cos = Math.cos(-robotHeading);
@@ -129,12 +127,8 @@ public class SwerveDriveLogic {
         for (int i = 0; i < 4; i++) {
             double angleDiff = servoAngleDiffs[i];
 
-            if (podAlignmentGate && angleDiff > podAlignmentGateThreshold) {
-                motorPowers[i] = 0.0;
-                continue;
-            }
-
             double mp = Math.abs(Math.cos(angleDiff) * rampedTranslation) + rotationPower;
+            //scales power based on how off the servos are
             if (mp > 1.0) mp = 1.0;
             motorPowers[i] = mp;
             if (mp > maxPower) maxPower = mp;

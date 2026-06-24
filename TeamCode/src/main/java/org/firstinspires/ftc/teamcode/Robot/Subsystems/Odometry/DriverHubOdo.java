@@ -21,7 +21,7 @@ public class DriverHubOdo {
 
     public void loop()
     {
-        cachedYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        cachedYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
         robot.updateRobotHeading(cachedYaw);
     }
 

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
+package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Swerve;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -28,10 +28,15 @@ public class SwerveManager {
         backRight.init(hw, "RightRear", "RightRearServo",
                 "RightRearEncoder", false, -103.66915);
 
-        frontRight.initPIDF(0.55, 0, 0, 0, 0.02);
-        frontLeft.initPIDF(0.50, 0, 0, 0, 0.02);
-        backRight.initPIDF(0.50, 0, 0, 0, 0.02);
-        backLeft.initPIDF(0.55, 0, 0, 0, 0.02);
+        // Initial gains come from the dashboard config; loop() keeps them live afterward.
+        frontLeft.initPIDF(SwervePIDFConfig.FL_P, SwervePIDFConfig.FL_I,
+                SwervePIDFConfig.FL_D, SwervePIDFConfig.FL_F, SwervePIDFConfig.TOLERANCE);
+        frontRight.initPIDF(SwervePIDFConfig.FR_P, SwervePIDFConfig.FR_I,
+                SwervePIDFConfig.FR_D, SwervePIDFConfig.FR_F, SwervePIDFConfig.TOLERANCE);
+        backLeft.initPIDF(SwervePIDFConfig.BL_P, SwervePIDFConfig.BL_I,
+                SwervePIDFConfig.BL_D, SwervePIDFConfig.BL_F, SwervePIDFConfig.TOLERANCE);
+        backRight.initPIDF(SwervePIDFConfig.BR_P, SwervePIDFConfig.BR_I,
+                SwervePIDFConfig.BR_D, SwervePIDFConfig.BR_F, SwervePIDFConfig.TOLERANCE);
     }
 
     // Read all four encoders once. Call before getAngleRadians* and loop().
@@ -43,8 +48,23 @@ public class SwerveManager {
         backRight.refreshAngle();
     }
 
+    // Pull the latest dashboard-tuned gains into each pod. Cheap; runs every loop.
+    private void applyTunedPIDF()
+    {
+        frontLeft.setPIDF(SwervePIDFConfig.FL_P, SwervePIDFConfig.FL_I,
+                SwervePIDFConfig.FL_D, SwervePIDFConfig.FL_F, SwervePIDFConfig.TOLERANCE);
+        frontRight.setPIDF(SwervePIDFConfig.FR_P, SwervePIDFConfig.FR_I,
+                SwervePIDFConfig.FR_D, SwervePIDFConfig.FR_F, SwervePIDFConfig.TOLERANCE);
+        backLeft.setPIDF(SwervePIDFConfig.BL_P, SwervePIDFConfig.BL_I,
+                SwervePIDFConfig.BL_D, SwervePIDFConfig.BL_F, SwervePIDFConfig.TOLERANCE);
+        backRight.setPIDF(SwervePIDFConfig.BR_P, SwervePIDFConfig.BR_I,
+                SwervePIDFConfig.BR_D, SwervePIDFConfig.BR_F, SwervePIDFConfig.TOLERANCE);
+    }
+
     public void loop()
     {
+        applyTunedPIDF();
+
         frontLeft.turnToAngle(targetAngleFL);
         frontRight.turnToAngle(targetAngleFR);
         backLeft.turnToAngle(targetAngleBL);

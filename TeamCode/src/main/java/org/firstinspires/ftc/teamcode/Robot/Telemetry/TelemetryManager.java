@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.Robot.Telemetry;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Swerve.SwerveDriveLogic;
 
 public class TelemetryManager {
 
@@ -11,42 +14,42 @@ public class TelemetryManager {
 
     public void init(Telemetry t, Robot robot)
     {
-        telemetry = t;
+        // Mirror everything to both the Driver Station and FTC Dashboard.
+        telemetry = new MultipleTelemetry(t, FtcDashboard.getInstance().getTelemetry());
         this.robot = robot;
     }
 
     public void update()
     {
-        telemetry.addData("Angle", robot.drive.getTargetAngleDegrees());
-        telemetry.addData("Power", robot.drive.getPower());
-        telemetry.addData("X", robot.drive.getX());
-        telemetry.addData("Y", robot.drive.getY());
-        telemetry.addData("FL Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansFL()));
-        telemetry.addData("FR Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansFR()));
-        telemetry.addData("BL Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansBL()));
-        telemetry.addData("BR Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansBR()));
-        telemetry.addData("FL Power", robot.drive.swerveManager.getServoPowerFL());
-        telemetry.addData("FR Power", robot.drive.swerveManager.getServoPowerFR());
-        telemetry.addData("BL Power", robot.drive.swerveManager.getServoPowerBL());
-        telemetry.addData("BR Power", robot.drive.swerveManager.getServoPowerBR());
+        addSwerveTelemetry();
         telemetry.update();
     }
 
     public void teleOpUpdate()
     {
-        telemetry.addData("Angle", robot.drive.getTargetAngleDegrees());
-        telemetry.addData("Power", robot.drive.getPower());
-        telemetry.addData("X", robot.drive.getX());
-        telemetry.addData("Y", robot.drive.getY());
-        telemetry.addData("FL Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansFL()));
-        telemetry.addData("FR Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansFR()));
-        telemetry.addData("BL Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansBL()));
-        telemetry.addData("BR Voltage", Math.toDegrees(robot.drive.swerveManager.getAngleRadiansBR()));
-        telemetry.addData("FL Power", robot.drive.swerveManager.getServoPowerFL());
-        telemetry.addData("FR Power", robot.drive.swerveManager.getServoPowerFR());
-        telemetry.addData("BL Power", robot.drive.swerveManager.getServoPowerBL());
-        telemetry.addData("BR Power", robot.drive.swerveManager.getServoPowerBR());
+        addSwerveTelemetry();
         telemetry.addData("Heading angle (DEGREES)", robot.dHubOdo.getAngle());
         telemetry.update();
+    }
+
+    // The detailed swerve readouts only apply when a swerve drivetrain is selected.
+    private void addSwerveTelemetry()
+    {
+        telemetry.addData("Drivetrain", robot.getSelectedType());
+        if (!(robot.drive instanceof SwerveDriveLogic)) return;
+
+        SwerveDriveLogic swerve = (SwerveDriveLogic) robot.drive;
+        telemetry.addData("Angle", swerve.getTargetAngleDegrees());
+        telemetry.addData("Power", swerve.getPower());
+        telemetry.addData("X", swerve.getX());
+        telemetry.addData("Y", swerve.getY());
+        telemetry.addData("FL Voltage", Math.toDegrees(swerve.swerveManager.getAngleRadiansFL()));
+        telemetry.addData("FR Voltage", Math.toDegrees(swerve.swerveManager.getAngleRadiansFR()));
+        telemetry.addData("BL Voltage", Math.toDegrees(swerve.swerveManager.getAngleRadiansBL()));
+        telemetry.addData("BR Voltage", Math.toDegrees(swerve.swerveManager.getAngleRadiansBR()));
+        telemetry.addData("FL Power", swerve.swerveManager.getServoPowerFL());
+        telemetry.addData("FR Power", swerve.swerveManager.getServoPowerFR());
+        telemetry.addData("BL Power", swerve.swerveManager.getServoPowerBL());
+        telemetry.addData("BR Power", swerve.swerveManager.getServoPowerBR());
     }
 }

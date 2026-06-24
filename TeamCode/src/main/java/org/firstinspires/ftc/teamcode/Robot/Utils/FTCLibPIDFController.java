@@ -196,9 +196,11 @@ public class FTCLibPIDFController {
         errorVal_p = AngleDifference(setPoint, pv);
         measuredValue = pv;
 
-        // Derivative on measurement: differentiates pv (smooth) not error (spikes on setpoint change)
+        // Derivative on measurement: differentiates pv (smooth) not error (spikes on setpoint change).
+        // errorVal_p is defined as (pv - setPoint), so d(error)/dt = +d(pv)/dt. Using the opposite
+        // sign here turns D into positive feedback and makes the servos oscillate/run away.
         if (Math.abs(period) > 1E-6) {
-            errorVal_v = -(pv - prevMeasuredValue) / period;
+            errorVal_v = (pv - prevMeasuredValue) / period;
         } else {
             errorVal_v = 0;
         }
@@ -211,8 +213,15 @@ public class FTCLibPIDFController {
         totalError += period * AngleDifference(setPoint , measuredValue);
         totalError = totalError < minIntegral ? minIntegral : Math.min(maxIntegral, totalError);
 
-        // returns u(t) — F is a constant friction offset in the direction of travel
-        return kP * errorVal_p + kI * totalError + kD * errorVal_v + kF * Math.signum(errorVal_p);
+        // F is a constant friction offset in the direction of the error. Gate it off once we're
+        // within tolerance, otherwise signum() flips sign every time we cross the setpoint and the
+        // servo buzzes/oscillates around the target forever.
+        double fTerm = (Math.abs(errorVal_p) > errorTolerance_p)
+                ? kF * Math.signum(errorVal_p)
+                : 0;
+
+        // returns u(t)
+        return kP * errorVal_p + kI * totalError + kD * errorVal_v + fTerm;
     }
 
     public void setPIDF(double kp, double ki, double kd, double kf) {

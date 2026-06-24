@@ -1,6 +1,7 @@
 repositories {
     mavenCentral()
     google() // Needed for androidx
+    maven { url = 'https://maven.brott.dev/' } // FTC Dashboard
 }
 
 dependencies {
@@ -13,5 +14,10 @@ dependencies {
     implementation 'org.firstinspires.ftc:FtcCommon:11.1.0'
     implementation 'org.firstinspires.ftc:Vision:11.1.0'
     implementation 'androidx.appcompat:appcompat:1.2.0'
+    // FTC Dashboard — live tuning + telemetry. Exclude the bundled SDK so it
+    // doesn't clash with the org.firstinspires.ftc versions pinned above.
+    implementation('com.acmerobotics.dashboard:dashboard:0.4.16') {
+        exclude group: 'org.firstinspires.ftc'
+    }
 }
 

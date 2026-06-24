@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
+package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Swerve;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -36,6 +36,13 @@ public class SwervePod {
     public void initPIDF(double kp, double ki, double kd, double kf, double tolerance)
     {
         pidfController = new FTCLibPIDFController(kp, ki, kd, kf);
+        pidfController.setTolerance(tolerance);
+    }
+
+    // Push new gains into the existing controller (for live tuning via FTC Dashboard).
+    public void setPIDF(double kp, double ki, double kd, double kf, double tolerance)
+    {
+        pidfController.setPIDF(kp, ki, kd, kf);
         pidfController.setTolerance(tolerance);
     }
 

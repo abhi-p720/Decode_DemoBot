@@ -4,9 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
-import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.SwerveManager;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.DriverHubOdo;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.PinpointOdometry;
 import org.firstinspires.ftc.teamcode.Robot.Telemetry.TelemetryManager;
@@ -32,19 +30,22 @@ public class RobocornTeleOp extends OpMode {
     @Override
     public void init_loop()
     {
-//        telemetryManager.update();
-//        robot.drive.init_loop();
+        telemetry.addLine("Select drivetrain on gamepad1:");
+        telemetry.addLine("  Y = Swerve   X = Tank   B = Mecanum");
+        telemetry.addData("Selected", robot.initLoop());
+        telemetry.update();
     }
 
     @Override
     public void start() {
+        robot.start();
         runtime.reset();
     }
 
     @Override
     public void loop() {
         robot.loop();
-//        telemetryManager.teleOpUpdate();
+        telemetryManager.teleOpUpdate();
     }
 
     @Override
