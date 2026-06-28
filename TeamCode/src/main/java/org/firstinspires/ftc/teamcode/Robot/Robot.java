@@ -7,14 +7,24 @@ import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Drivetrain;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.DrivetrainType;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.DriverHubOdo;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.PinpointOdometry;
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.Shooting.Flywheel;
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.Shooting.Transfer;
+import org.firstinspires.ftc.teamcode.Robot.Subsystems.Shooting.Turret;
 
 public class Robot {
 
     private Gamepad gamepad1;
     private Gamepad gamepad2;
     private HardwareMap hardwareMap;
+
+    //-------------------DRIVETRAIN-------------------------//
     private DrivetrainType selectedType = DrivetrainType.SWERVE;
     public Drivetrain drive = null;
+
+    //----------------------SUBSYSTEMS------------------------//
+    private Flywheel flywheel = new Flywheel();
+    public Turret turret = new Turret();
+    public Transfer transfer = new Transfer();
     public PinpointOdometry odometry;
     public DriverHubOdo dHubOdo;
 
@@ -43,16 +53,29 @@ public class Robot {
     {
         drive = selectedType.create();
         drive.init(hardwareMap);
+        flywheel.init(hardwareMap);
+        turret.init(hardwareMap);
+        transfer.init(hardwareMap);
     }
 
-    public void loop()
-    {
+    public void loop() {
         dHubOdo.loop();
-        drive.updateGamePadCords(gamepad1.left_stick_x,
-                    -gamepad1.left_stick_y,
-                    gamepad1.right_stick_x);
-
+        updateGamepadVal();
         drive.loop();
+        flywheel.loop();
+        turret.loop();
+        transfer.loop();
+    }
+
+    public void updateGamepadVal()
+    {
+        drive.updateGamePadCords(gamepad1.left_stick_x,
+                -gamepad1.left_stick_y,
+                gamepad1.right_stick_x);
+        turret.setSpeed(gamepad1.right_trigger - gamepad1.left_trigger);
+        if(gamepad1.aWasPressed()) transfer.nextState();
+        if(gamepad1.bWasPressed()) transfer.shoot();
+        if(gamepad1.x) transfer.continueIntaking();
     }
 
     public void updateRobotHeading(double cachedYaw)

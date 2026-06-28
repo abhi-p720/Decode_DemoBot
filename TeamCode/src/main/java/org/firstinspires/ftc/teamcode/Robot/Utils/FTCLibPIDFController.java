@@ -22,6 +22,17 @@ public class FTCLibPIDFController {
     private double errorVal_p;
     private double errorVal_v;
 
+    // Low-pass filter on the derivative term. The analog (Axon) encoder is noisy, and
+    // differentiating raw noise / a tiny loop period makes D amplify jitter instead of
+    // damping it. This EMA smooths the derivative so D is actually usable.
+    // 0 = no filtering (raw, noisy); closer to 1 = heavier smoothing (more lag).
+    private double derivFilter = 0.8;
+    private double filteredDeriv = 0;
+
+    // Smallest loop period (seconds) we'll divide by when computing the derivative. Guards
+    // against timing jitter producing a tiny dt and an exploding velocity estimate.
+    private static final double MIN_DT = 1e-3;
+
     private double totalError;
     private double prevErrorVal;
     private double prevMeasuredValue;
@@ -71,7 +82,22 @@ public class FTCLibPIDFController {
         totalError = 0;
         prevErrorVal = 0;
         prevMeasuredValue = 0;
+        filteredDeriv = 0;
         lastTimeStamp = 0;
+    }
+
+    /**
+     * Sets the derivative low-pass smoothing factor in [0, 1).
+     * 0 = raw derivative (noisiest), higher = smoother but laggier. Default 0.8.
+     */
+    public void setDerivativeFilter(double alpha) {
+        if (alpha < 0) alpha = 0;
+        if (alpha > 0.99) alpha = 0.99;
+        derivFilter = alpha;
+    }
+
+    public double getDerivativeFilter() {
+        return derivFilter;
     }
 
     /**
@@ -186,41 +212,54 @@ public class FTCLibPIDFController {
      * @return the value produced by u(t).
      */
     public double calculate(double pv) {
-        prevErrorVal = errorVal_p;
-
+        // --- timing ---
         double currentTimeStamp = (double) System.nanoTime() / 1E9;
         if (lastTimeStamp == 0) lastTimeStamp = currentTimeStamp;
         period = currentTimeStamp - lastTimeStamp;
         lastTimeStamp = currentTimeStamp;
 
+        // --- positional error, wrapped to [-pi, pi] ---
+        // errorVal_p = (pv - setPoint) wrapped. This is the NEGATED textbook error, which is fine:
+        // the steering servo direction is wired so kP*errorVal_p is negative feedback.
+        prevErrorVal = errorVal_p;
         errorVal_p = AngleDifference(setPoint, pv);
         measuredValue = pv;
 
-        // Derivative on measurement: differentiates pv (smooth) not error (spikes on setpoint change).
-        // errorVal_p is defined as (pv - setPoint), so d(error)/dt = +d(pv)/dt. Using the opposite
-        // sign here turns D into positive feedback and makes the servos oscillate/run away.
-        if (Math.abs(period) > 1E-6) {
-            errorVal_v = (pv - prevMeasuredValue) / period;
-        } else {
-            errorVal_v = 0;
+        // --- derivative on measurement: wrap-safe, jitter-safe, low-pass filtered ---
+        // Differentiate the MEASUREMENT (not the error) so a setpoint step doesn't cause a kick.
+        // Use AngleDifference for the delta: a raw (pv - prev) subtraction jumps by ~2*pi when the
+        // absolute encoder rolls over 0/2*pi, which was injecting a massive false velocity into D.
+        // Clamp dt so a tiny loop period can't blow the velocity up. Sign is +d(pv)/dt, which is the
+        // correct damping direction given errorVal_p = (pv - sp).
+        double rawDeriv = 0;
+        if (period > 1E-6) { // skip the very first sample after a reset (period == 0)
+            double dt = Math.max(period, MIN_DT);
+            double dMeasured = AngleDifference(prevMeasuredValue, pv); // wrapped (pv - prev)
+            rawDeriv = dMeasured / dt;
         }
+        filteredDeriv = derivFilter * filteredDeriv + (1.0 - derivFilter) * rawDeriv;
+        errorVal_v = filteredDeriv;
         prevMeasuredValue = pv;
 
-        /*
-        if total error is the integral from 0 to t of e(t')dt', and
-        e(t) = sp - pv, then the total error, E(t), equals sp*t - pv*t.
-         */
-        totalError += period * AngleDifference(setPoint , measuredValue);
+        // --- integral of the wrapped error ---
+        totalError += period * errorVal_p;
         totalError = totalError < minIntegral ? minIntegral : Math.min(maxIntegral, totalError);
 
-        // F is a constant friction offset in the direction of the error. Gate it off once we're
-        // within tolerance, otherwise signum() flips sign every time we cross the setpoint and the
-        // servo buzzes/oscillates around the target forever.
-        double fTerm = (Math.abs(errorVal_p) > errorTolerance_p)
-                ? kF * Math.signum(errorVal_p)
-                : 0;
+        // --- rest deadband ---
+        // A CRServo is velocity-commanded (power ~ steering speed), so any nonzero output at rest --
+        // from D noise or the F feedforward -- just buzzes the pod forever. Once we're inside the
+        // tolerance band, stop the servo completely and bleed the integral so it can't wind up.
+        if (Math.abs(errorVal_p) < errorTolerance_p) {
+            totalError = 0;
+            errorVal_v = 0;
+            return 0;
+        }
 
-        // returns u(t)
+        // F: constant static-friction feedforward in the direction of the error. We're guaranteed
+        // outside tolerance here, so signum() can't chatter across the setpoint.
+        double fTerm = kF * Math.signum(errorVal_p);
+
+        // u(t) = P + I + D + F, all consistent with errorVal_p = (pv - sp)
         return kP * errorVal_p + kI * totalError + kD * errorVal_v + fTerm;
     }
 

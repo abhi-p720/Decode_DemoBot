@@ -29,6 +29,8 @@ public class TelemetryManager {
     {
         addSwerveTelemetry();
         telemetry.addData("Heading angle (DEGREES)", robot.dHubOdo.getAngle());
+        telemetry.addData("turret pos", robot.turret.getTurretPosition());
+        telemetry.addData("Intake Current", robot.transfer.getIntakeVoltage());
         telemetry.update();
     }
 
@@ -51,5 +53,6 @@ public class TelemetryManager {
         telemetry.addData("FR Power", swerve.swerveManager.getServoPowerFR());
         telemetry.addData("BL Power", swerve.swerveManager.getServoPowerBL());
         telemetry.addData("BR Power", swerve.swerveManager.getServoPowerBR());
+
     }
 }

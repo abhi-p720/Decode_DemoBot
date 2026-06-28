@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.Robot.Utils.FTCLibPIDFController;
+import org.firstinspires.ftc.teamcode.Robot.Utils.SwervePIDF;
 
 public class SwervePod {
     private DcMotor driveMotor = null;
@@ -15,7 +15,7 @@ public class SwervePod {
     private CRServo servo;
     private double power = 0;
     private double cachedAngle = 0;
-    private FTCLibPIDFController pidfController = null;
+    private SwervePIDF pidfController = null;
     private double offset = 0;
 
     public void init(HardwareMap hw,
@@ -35,7 +35,7 @@ public class SwervePod {
 
     public void initPIDF(double kp, double ki, double kd, double kf, double tolerance)
     {
-        pidfController = new FTCLibPIDFController(kp, ki, kd, kf);
+        pidfController = new SwervePIDF(kp, ki, kd, kf);
         pidfController.setTolerance(tolerance);
     }
 
