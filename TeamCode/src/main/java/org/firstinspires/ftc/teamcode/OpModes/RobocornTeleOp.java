@@ -9,6 +9,21 @@ import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.DriverHubOdo;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.Odometry.PinpointOdometry;
 import org.firstinspires.ftc.teamcode.Robot.Telemetry.TelemetryManager;
 
+// ===================== PHOTON (currently OFF) =====================
+// The loop-time benchmark below ("Loop BEST (ms)" in telemetry) works right now, with or without
+// Photon -- run it first to capture your BASELINE numbers.
+//
+// To turn Photon ON later you must do TWO things:
+//   1. Enable the Photon dependency in build.dependencies.gradle. Its JitPack build is currently
+//      broken, so this means vendoring the PhotonCore source as a local module first (see the note
+//      there). Once that resolves, uncomment the import + @Photon annotation below.
+//   2. Redeploy and compare "Loop BEST (ms)" against your baseline -- lower = faster.
+// Also: when Photon is ON, back out the manual bulk caching in Robot.java (Photon manages bulk
+// reads itself), otherwise the two fight over when the cache is cleared.
+// import com.outoftheboxrobotics.photoncore.Photon;
+// =================================================================
+
+// @Photon
 @TeleOp(name = "Robocorn TeleOp", group = "TeleOp")
 public class RobocornTeleOp extends OpMode {
 
@@ -24,7 +39,7 @@ public class RobocornTeleOp extends OpMode {
         odometry.init(hardwareMap, robot);
         dHubOdo.init(hardwareMap,robot);
         robot.init(gamepad1, gamepad2, hardwareMap, odometry, dHubOdo);
-        telemetryManager.init(telemetry, robot);
+//        telemetryManager.init(telemetry, robot);
     }
 
     @Override
@@ -45,7 +60,7 @@ public class RobocornTeleOp extends OpMode {
     @Override
     public void loop() {
         robot.loop();
-        telemetryManager.teleOpUpdate();
+//        telemetryManager.teleOpUpdate();
     }
 
     @Override

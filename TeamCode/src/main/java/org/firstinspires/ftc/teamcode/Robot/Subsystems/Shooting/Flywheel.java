@@ -12,6 +12,10 @@ public class Flywheel {
     public DcMotorEx flywheelMotorUp = null;
     public DcMotorEx flywheelMotorDown = null;
 
+    // Last velocity actually pushed to the hub. setVelocity is a hub write every call, so we only
+    // resend when the target changes (e.g. edited live from the dashboard). NaN forces the first write.
+    private double lastVel = Double.NaN;
+
     public void init(HardwareMap hw)
     {
         flywheelMotorUp = hw.get(DcMotorEx.class, "flywheel_top");
@@ -21,7 +25,10 @@ public class Flywheel {
 
     public void loop()
     {
-        flywheelMotorUp.setVelocity(vel);
-        flywheelMotorDown.setVelocity(vel);
+        if (vel != lastVel) {
+            flywheelMotorUp.setVelocity(vel);
+            flywheelMotorDown.setVelocity(vel);
+            lastVel = vel;
+        }
     }
 }

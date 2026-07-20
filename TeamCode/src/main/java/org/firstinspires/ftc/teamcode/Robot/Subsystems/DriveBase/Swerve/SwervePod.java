@@ -14,6 +14,7 @@ public class SwervePod {
     private AnalogInput axonEncoder;
     private CRServo servo;
     private double power = 0;
+    private double lastServoPower = Double.NaN;   // guards redundant CRServo writes (esp. 0 at rest)
     private double cachedAngle = 0;
     private SwervePIDF pidfController = null;
     private double offset = 0;
@@ -60,7 +61,10 @@ public class SwervePod {
     public void turnToAngle(double targetAngleRadians)
     {
         power = pidfController.calculate(cachedAngle, targetAngleRadians);
-        servo.setPower(power);
+        if (power != lastServoPower) {
+            servo.setPower(power);
+            lastServoPower = power;
+        }
     }
 
     public void setPower(double power)

@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+@Config
 public class TankDrive implements Drivetrain {
 
     private double y = 0;
@@ -13,6 +15,8 @@ public class TankDrive implements Drivetrain {
     private DcMotor backLeft;
     private DcMotor backRight;
 
+    public static double rotMult = 0.5;
+
     public void init(HardwareMap hw)
     {
         frontLeft = hw.get(DcMotor.class, "LeftFront");
@@ -21,14 +25,15 @@ public class TankDrive implements Drivetrain {
         backRight = hw.get(DcMotor.class, "RightRear");
 
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+//        frontRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
     }
     public void loop()
     {
-        frontLeft.setPower(y+r);
-        backLeft.setPower(y+r);
-        frontRight.setPower(y-r);
-        backRight.setPower(y-r);
+        frontLeft.setPower(y+(r*rotMult));
+        backLeft.setPower(y+(r*rotMult));
+        frontRight.setPower(y-(r*rotMult));
+        backRight.setPower(y-(r*rotMult));
     }
 
     public void updateGamePadCords(double x, double y, double r)

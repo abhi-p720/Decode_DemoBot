@@ -6,11 +6,13 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Robot.Robot;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Swerve.SwerveDriveLogic;
+import org.firstinspires.ftc.teamcode.Robot.Utils.LoopTimer;
 
 public class TelemetryManager {
 
     Telemetry telemetry;
     Robot robot = null;
+    private final LoopTimer loopTimer = new LoopTimer();
 
     public void init(Telemetry t, Robot robot)
     {
@@ -27,11 +29,26 @@ public class TelemetryManager {
 
     public void teleOpUpdate()
     {
+        // Measure the full loop period once per iteration, before we build this frame's telemetry.
+        loopTimer.update();
+
         addSwerveTelemetry();
+        addLoopStats();
         telemetry.addData("Heading angle (DEGREES)", robot.dHubOdo.getAngle());
         telemetry.addData("turret pos", robot.turret.getTurretPosition());
-        telemetry.addData("Intake Current", robot.transfer.getIntakeVoltage());
+        telemetry.addData("Intake Current", robot.transfer.getIntakeCurrent());
         telemetry.update();
+    }
+
+    // Loop-time benchmark. "Best" is the lowest loop time (fastest loop) seen this run -- the
+    // headline number for comparing baseline vs. Photon. Best/worst/avg together show the spread.
+    private void addLoopStats()
+    {
+        telemetry.addData("Loop BEST (ms)", "%.2f", loopTimer.getBestMs());
+        telemetry.addData("Loop now (ms)",  "%.2f", loopTimer.getLastMs());
+        telemetry.addData("Loop worst (ms)", "%.2f", loopTimer.getWorstMs());
+        telemetry.addData("Loop Hz (now / avg / best)", "%.0f / %.0f / %.0f",
+                loopTimer.getLastHz(), loopTimer.getAvgHz(), loopTimer.getBestHz());
     }
 
     // The detailed swerve readouts only apply when a swerve drivetrain is selected.

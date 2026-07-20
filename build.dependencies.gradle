@@ -2,6 +2,7 @@ repositories {
     mavenCentral()
     google() // Needed for androidx
     maven { url = 'https://maven.brott.dev/' } // FTC Dashboard
+    maven { url = 'https://jitpack.io' }       // PhotonFTC
 }
 
 dependencies {
@@ -19,5 +20,21 @@ dependencies {
     implementation('com.acmerobotics.dashboard:dashboard:0.4.16') {
         exclude group: 'org.firstinspires.ftc'
     }
+
+    // PhotonFTC — parallelizes Lynx hub commands to raise loop frequency.
+    //
+    // *** CURRENTLY DISABLED — its JitPack distribution is broken. ***
+    // Photon is archived (multi-module: only :PhotonCore holds the code). On a modern Android
+    // Gradle Plugin none of its coordinates resolve cleanly:
+    //   - v3.0.3-ALPHA  -> JitPack build published no artifact at all (404).
+    //   - v3.0.2-ALPHA  -> root coordinate serves an empty aggregator .aar with no backing .jar,
+    //                      so Gradle's transform fails (the real classes are in :PhotonCore, which 404s).
+    // The reliable way to actually run Photon is to VENDOR the PhotonCore source as a local module
+    // (clone it in and `include ':PhotonCore'`), then depend on `project(':PhotonCore')`. Ask and
+    // I'll wire that up. Until then this stays commented so the baseline builds clean.
+    //
+    // implementation('com.github.Eeshwar-Krishnan:PhotonFTC:v3.0.2-ALPHA') {
+    //     exclude group: 'org.firstinspires.ftc'
+    // }
 }
 

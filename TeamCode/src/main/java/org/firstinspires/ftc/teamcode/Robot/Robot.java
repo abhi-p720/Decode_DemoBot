@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.Robot;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import java.util.List;
 
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.Drivetrain;
 import org.firstinspires.ftc.teamcode.Robot.Subsystems.DriveBase.DrivetrainType;
@@ -28,6 +31,13 @@ public class Robot {
     public PinpointOdometry odometry;
     public DriverHubOdo dHubOdo;
 
+    // Every sensor read (encoder voltage, motor position, current draw) is a blocking
+    // I2C/RS-485 round-trip to a Lynx (Control/Expansion) hub. In MANUAL bulk-caching mode
+    // we clear the cache exactly once at the top of each loop; every read afterward is served
+    // from a single bulk transfer instead of a fresh hub round-trip. This is the single
+    // largest loop-time win available on an FTC robot.
+    private List<LynxModule> hubs;
+
     public void init(Gamepad g1, Gamepad g2, HardwareMap hw, PinpointOdometry odometry, DriverHubOdo odo)
     {
         this.hardwareMap = hw;
@@ -51,6 +61,11 @@ public class Robot {
 
     public void start()
     {
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
+        }
+
         drive = selectedType.create();
         drive.init(hardwareMap);
         flywheel.init(hardwareMap);
@@ -59,6 +74,10 @@ public class Robot {
     }
 
     public void loop() {
+        // One cache clear per loop -> one bulk read per hub feeds every sensor call below.
+        for (int i = 0; i < hubs.size(); i++) {
+            hubs.get(i).clearBulkCache();
+        }
         dHubOdo.loop();
         updateGamepadVal();
         drive.loop();
