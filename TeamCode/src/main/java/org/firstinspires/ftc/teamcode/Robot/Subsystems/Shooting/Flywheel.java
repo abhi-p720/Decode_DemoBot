@@ -31,4 +31,14 @@ public class Flywheel {
             lastVel = vel;
         }
     }
+
+    public void updateShooterVelocity(boolean increase)
+    {
+        if(increase)
+        {
+            vel += 100;
+        }
+        else
+            vel -= 100;
+    }
 }

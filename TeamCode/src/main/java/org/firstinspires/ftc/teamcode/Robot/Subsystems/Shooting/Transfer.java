@@ -14,11 +14,8 @@ public class Transfer {
     private double transferOpen = 0.195;
     private double transferClosed = 0.335;
 
-    // Loaded-detection: the intake motor stalls (current spikes) once a game piece is seated. We
-    // debounce so a momentary spike doesn't false-trip -- and this stops the instant it's loaded
-    // instead of waiting a fixed timeout, which tightens the intake cycle.
     private static final double INTAKE_STALL_AMPS = 6.0;
-    private static final double STALL_DEBOUNCE_S  = 0.35;
+    private static final double STALL_DEBOUNCE_S  = 0.1; //how long the stalling amp has to stay for it to stop
     private static final double SHOOT_TIME_S      = 2.0;   // how long the gate stays open to clear the shot
 
     private final ElapsedTime stateTimer = new ElapsedTime();  // time spent in the current state
@@ -52,7 +49,7 @@ public class Transfer {
         TransferState next = transferState;
         do {
             next = states[(next.ordinal() + 1) % states.length];
-        } while (next == TransferState.SHOOTING);   // a/toggle only cycles STOPPED <-> INTAKING
+        } while (next == TransferState.SHOOTING);   
         setState(next);
     }
 
@@ -81,9 +78,9 @@ public class Transfer {
                 setIntakePower(1);
                 setServo(transferClosed);
                 if (getIntakeCurrent() < INTAKE_STALL_AMPS) {
-                    stallTimer.reset();                       // not loaded yet; keep waiting
+                    stallTimer.reset();
                 } else if (stallTimer.seconds() > STALL_DEBOUNCE_S) {
-                    setState(TransferState.STOPPED);          // piece seated -> stop
+                    setState(TransferState.STOPPED);
                 }
                 break;
             case STOPPED:
@@ -115,8 +112,6 @@ public class Transfer {
             lastServoPos = pos;
         }
     }
-
-    /** Intake motor current draw in amps (rises sharply when the intake stalls on a loaded piece). */
     public double getIntakeCurrent()
     {
         return intake.getCurrent(CurrentUnit.AMPS);

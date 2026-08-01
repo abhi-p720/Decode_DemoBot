@@ -30,13 +30,11 @@ public class Robot {
     public Transfer transfer = new Transfer();
     public PinpointOdometry odometry;
     public DriverHubOdo dHubOdo;
-
-    // Every sensor read (encoder voltage, motor position, current draw) is a blocking
-    // I2C/RS-485 round-trip to a Lynx (Control/Expansion) hub. In MANUAL bulk-caching mode
-    // we clear the cache exactly once at the top of each loop; every read afterward is served
-    // from a single bulk transfer instead of a fresh hub round-trip. This is the single
-    // largest loop-time win available on an FTC robot.
     private List<LynxModule> hubs;
+
+    //---------------------GAMEPAD LOGIC--------------------//
+    boolean wasTouching = false;
+    float startY = 0f;
 
     public void init(Gamepad g1, Gamepad g2, HardwareMap hw, PinpointOdometry odometry, DriverHubOdo odo)
     {
@@ -95,8 +93,24 @@ public class Robot {
         if(gamepad1.aWasPressed()) transfer.nextState();
         if(gamepad1.bWasPressed()) transfer.shoot();
         if(gamepad1.x) transfer.continueIntaking();
+        if(gamepad1.dpad_up) flywheel.updateShooterVelocity(true);
+        if(gamepad1.dpad_down) flywheel.updateShooterVelocity(false);
+        handleTouchPadSwipes();
     }
 
+    public void handleTouchPadSwipes()
+    {
+        boolean touching = gamepad1.touchpad_finger_1;
+        if (touching && !wasTouching) startY = gamepad1.touchpad_finger_1_y;
+
+        if (!touching && wasTouching) {
+            float delta = gamepad1.touchpad_finger_1_y - startY;
+            if (delta > 0.3f)  {}     // swipe down
+            else if (delta < -0.3f) {}// swipe up
+        }
+
+        wasTouching = touching;
+    }
     public void updateRobotHeading(double cachedYaw)
     {
         drive.updateRobotHeading(cachedYaw);

@@ -32,16 +32,14 @@ public class Turret {
         double cmd = speed * MANUAL_SCALE;
 
         if (pos > HARD_LIMIT) {
-            cmd = -RETURN_POWER;                       // overtravelled +; pull back
+            cmd = -RETURN_POWER;
         } else if (pos < -HARD_LIMIT) {
-            cmd = RETURN_POWER;                        // overtravelled -; pull back
+            cmd = RETURN_POWER;
         } else if (cmd > 0 && pos > TRAVEL_LIMIT - SLOWDOWN_ZONE) {
-            cmd *= clamp01((TRAVEL_LIMIT - pos) / SLOWDOWN_ZONE);   // ease into the + limit
+            cmd *= clamp01((TRAVEL_LIMIT - pos) / SLOWDOWN_ZONE);
         } else if (cmd < 0 && pos < -TRAVEL_LIMIT + SLOWDOWN_ZONE) {
-            cmd *= clamp01((TRAVEL_LIMIT + pos) / SLOWDOWN_ZONE);   // ease into the - limit
+            cmd *= clamp01((TRAVEL_LIMIT + pos) / SLOWDOWN_ZONE);
         }
-        // Note: driving *away* from a limit is never tapered, so recovery is always full-speed.
-
         setPower(cmd);
     }
 
